@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id" x-data="villaApp()" x-init="init()">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ & Bantuan – LUXEVILA</title>
+  <meta name="description" content="Temukan jawaban atas pertanyaan umum seputar proses booking, pembayaran, dan kebijakan di LUXEVILA." />
+  <meta name="theme-color" content="#121212" />
+
+  <link rel="manifest" href="manifest.json">
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "Bagaimana proses pemesanan vila?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Prosesnya sangat mudah. Cukup pilih vila dan tanggal yang Anda inginkan melalui website, lalu klik tombol 'Cek Ketersediaan via WA'. Anda akan diarahkan ke tim kami yang akan memandu Anda melalui proses konfirmasi dan pembayaran."
+      }
+    }, {
+      "@type": "Question",
+      "name": "Metode pembayaran apa saja yang diterima?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kami menerima pembayaran melalui transfer bank (Virtual Account) ke bank-bank besar di Indonesia. Detail rekening akan diberikan oleh tim kami saat proses konfirmasi pemesanan."
+      }
+    }, {
+      "@type": "Question",
+      "name": "Bagaimana kebijakan pembatalan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kebijakan pembatalan bervariasi tergantung pada vila dan periode pemesanan. Mohon diskusikan hal ini dengan tim kami sebelum melakukan pembayaran untuk mendapatkan informasi yang akurat."
+      }
+    }]
+  }
+  </script>
+
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'FB-PIXEL-12345');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=FB-PIXEL-12345&ev=PageView&noscript=1"
+  /></noscript>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TAG-67890"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TAG-67890');
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-gold': '#D4AF37',
+            'brand-dark': '#121212',
+            'brand-light': '#F3F4F6',
+            'brand-gray': '#1f2937'
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-brand-dark text-brand-light antialiased">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/70 backdrop-blur border-b border-white/5">
+    <div class="container mx-auto px-4">
+      <nav class="flex items-center justify-between py-4">
+        <a href="index.html" class="text-2xl sm:text-3xl font-extrabold tracking-wide text-brand-gold">LUXEVILA.</a>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="index.html#villas" class="hover:text-brand-gold">Vila</a>
+            <a href="index.html#mapview" class="hover:text-brand-gold">Peta</a>
+            <a href="index.html#reviews" class="hover:text-brand-gold">Testimoni</a>
+        </div>
+        <a href="tentang-kami.html" class="hidden md:block hover:text-brand-gold">Tentang Kami</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-28">
+    <section class="py-16 sm:py-24">
+      <div class="container mx-auto px-4">
+        <div class="max-w-4xl mx-auto text-center">
+          <h1 class="text-4xl sm:text-6xl font-extrabold text-brand-gold">Pusat Bantuan</h1>
+          <p class="mt-6 text-lg text-brand-light/80">
+            Punya pertanyaan? Kami punya jawabannya. Temukan informasi yang Anda butuhkan di bawah ini. Jika masih ada pertanyaan, jangan ragu untuk menghubungi kami.
+          </p>
+        </div>
+
+        <div class="mt-20 max-w-4xl mx-auto space-y-8">
+            <div>
+                <h2 class="text-2xl font-bold text-brand-gold border-b border-brand-gold/30 pb-2 mb-6">Pemesanan & Pembayaran</h2>
+                <div x-data="{ open: 0 }" class="space-y-4">
+                    <div x-data="{ id: 1 }" class="border border-white/10 rounded-xl bg-brand-gray overflow-hidden">
+                        <button @click="open = (open === id ? 0 : id)" class="w-full text-left p-5 flex justify-between items-center font-bold">
+                            <span>Bagaimana proses pemesanan vila?</span>
+                            <span x-show="open !== id" class="text-2xl">&plus;</span>
+                            <span x-show="open === id" class="text-2xl">&minus;</span>
+                        </button>
+                        <div x-show="open === id" x-collapse class="p-5 pt-0 text-brand-light/80">
+                            Prosesnya sangat mudah. Cukup pilih vila dan tanggal yang Anda inginkan melalui website, lalu klik tombol "Cek Ketersediaan via WA". Anda akan diarahkan ke tim kami yang akan memandu Anda melalui proses konfirmasi dan pembayaran.
+                        </div>
+                    </div>
+                    <div x-data="{ id: 2 }" class="border border-white/10 rounded-xl bg-brand-gray overflow-hidden">
+                        <button @click="open = (open === id ? 0 : id)" class="w-full text-left p-5 flex justify-between items-center font-bold">
+                            <span>Metode pembayaran apa saja yang diterima?</span>
+                            <span x-show="open !== id" class="text-2xl">&plus;</span>
+                            <span x-show="open === id" class="text-2xl">&minus;</span>
+                        </button>
+                        <div x-show="open === id" x-collapse class="p-5 pt-0 text-brand-light/80">
+                            Kami menerima pembayaran melalui transfer bank (Virtual Account) ke bank-bank besar di Indonesia. Detail rekening akan diberikan oleh tim kami saat proses konfirmasi pemesanan.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-brand-gold border-b border-brand-gold/30 pb-2 mb-6">Aturan & Kebijakan</h2>
+                <div x-data="{ open: 0 }" class="space-y-4">
+                    <div x-data="{ id: 3 }" class="border border-white/10 rounded-xl bg-brand-gray overflow-hidden">
+                        <button @click="open = (open === id ? 0 : id)" class="w-full text-left p-5 flex justify-between items-center font-bold">
+                            <span>Bagaimana kebijakan pembatalan?</span>
+                            <span x-show="open !== id" class="text-2xl">&plus;</span>
+                            <span x-show="open === id" class="text-2xl">&minus;</span>
+                        </button>
+                        <div x-show="open === id" x-collapse class="p-5 pt-0 text-brand-light/80">
+                            Kebijakan pembatalan bervariasi tergantung pada vila dan periode pemesanan. Mohon diskusikan hal ini dengan tim kami sebelum melakukan pembayaran untuk mendapatkan informasi yang akurat.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-brand-dark border-t border-white/10 pt-16">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl sm:text-4xl font-extrabold">Siap Untuk Liburan Impian Anda?</h2>
+      <p class="mt-4 text-brand-light/70 max-w-2xl mx-auto">Jangan ragu untuk bertanya. Tim kami siap membantu Anda 24/7 untuk menemukan vila yang sempurna sesuai kebutuhan Anda.</p>
+      <a :href="`https://api.whatsapp.com/send?phone=${settings.whatsappNumber}&text=${encodeURIComponent('Halo LUXEVILA, saya ingin konsultasi pemesanan vila.')}`" target="_blank" class="mt-8 inline-flex items-center gap-3 rounded-lg bg-brand-gold text-brand-dark font-bold py-4 px-8 hover:bg-opacity-90 transition-all transform hover:scale-105">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163A11.867 11.867 0 010 11.99C0 5.364 5.373 0 12 0s12 5.364 12 11.99c0 6.627-5.373 12.01-12 12.01a11.95 11.95 0 01-6.119-1.688L.057 24zM6.6 20.013c1.676.995 3.276 1.591 5.4 1.591 5.448 0 9.886-4.429 9.886-9.885C21.886 6.26 17.448 1.83 12 1.83 6.554 1.83 2.114 6.26 2.114 11.72c0 2.31.72 4.013 1.934 5.64l-.51 3.724 3.062-.07zm11.533-5.49c-.07-.117-.256-.186-.535-.326-.279-.14-1.65-.814-1.904-.907-.256-.093-.442-.14-.628.14-.187.28-.721.907-.885 1.094-.163.186-.326.21-.605.07-.279-.14-1.18-.433-2.247-1.38-.83-.74-1.39-1.65-1.553-1.93-.163-.28-.017-.433.124-.573.128-.127.279-.326.419-.488.14-.163.187-.28.279-.466.093-.187.047-.35-.023-.49-.07-.14-.628-1.511-.86-2.07-.226-.542-.456-.468-.628-.476l-.535-.01c-.163 0-.488.07-.744.35-.256.279-.977.953-.977 2.323s1 2.695 1.14 2.882c.14.186 1.977 3.02 4.785 4.229.669.289 1.19.462 1.596.591.67.214 1.28.184 1.762.112.537-.08 1.65-.673 1.884-1.325.233-.651.233-1.21.163-1.326z"/></svg>
+        <span>Konsultasi via WhatsApp</span>
+      </a>
+    </div>
+    <div class="mt-16 bg-black/20">
+      <div class="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between">
+        <div class="text-sm text-brand-light/60 text-center sm:text-left">
+          <span class="font-bold text-lg text-brand-gold mr-2">LUXEVILA.</span>
+          © <span x-text="new Date().getFullYear()"></span> All rights reserved.
+        </div>
+        <div class="flex items-center gap-4 text-brand-light/80">
+            <a href="tentang-kami.html" class="hover:text-brand-gold">Tentang Kami</a>
+            <a href="faq.html" class="hover:text-brand-gold">FAQ</a>
+            <a href="blog/index.html" class="hover:text-brand-gold">Blog</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function villaApp() {
+      return {
+        settings: { whatsappNumber: '6285894448143' }, // Nomor WA default
+        async init() {
+          try {
+            const res = await fetch('data.json');
+            const data = await res.json();
+            this.settings.whatsappNumber = data.settings.whatsappNumber;
+          } catch(e) {
+            console.error('Could not load settings from data.json', e);
+          }
+        }
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.plugin(Alpine.collapse);
+    });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').then(registration => {
+                console.log('Service Worker registered with scope:', registration.scope);
+            }).catch(error => {
+                console.log('Service Worker registration failed:', error);
+            });
+        });
+    }
+  </script>
+</body>
+</html>

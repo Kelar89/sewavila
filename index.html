@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html 
+    lang="id" 
+    x-data="villaApp()" 
+    x-init="init()"
+    @open-villa-modal.window="openVillaById($event.detail.villaId)">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUXEVILA – Sewa Vila Mewah | Booking Eksklusif via WhatsApp</title>
+  <meta name="description" content="Jelajahi dan sewa vila mewah di berbagai daerah Indonesia. Desain modern, fasilitas lengkap, booking eksklusif via WhatsApp." />
+  <meta name="keywords" content="sewa vila mewah, vila premium, bali, puncak, bandung, booking vila, villa indonesia" />
+  <meta name="theme-color" content="#121212" />
+
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'FB-PIXEL-12345');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=FB-PIXEL-12345&ev=PageView&noscript=1"
+  /></noscript>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TAG-67890"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TAG-67890');
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-gold': '#D4AF37',
+            'brand-dark': '#121212',
+            'brand-light': '#F3F4F6',
+            'brand-gray': '#1f2937'
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          keyframes: {
+            shimmer: {
+              '0%': { backgroundPosition: '-1000px 0' },
+              '100%': { backgroundPosition: '1000px 0' }
+            }
+          },
+          animation: {
+            shimmer: 'shimmer 1.4s infinite linear'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    [x-cloak]{display:none!important}
+    .shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.06) 100%);
+      background-size: 1000px 100%;
+    }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #1f2937; }
+    ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 10px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #1f2937; color: #F3F4F6; border-radius: 8px; border: 1px solid #D4AF37; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+    .leaflet-popup-content { font-family: 'Montserrat', sans-serif; margin: 12px; }
+    body.sticky-bar-visible { padding-bottom: 80px; }
+    
+    /* Custom Range Slider Styles */
+    .range-slider-thumb {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        background: #D4AF37;
+        border: 2px solid #F3F4F6;
+        border-radius: 50%;
+        cursor: pointer;
+        position: relative;
+        z-index: 2;
+        pointer-events: all;
+    }
+    .range-slider-thumb:active {
+        transform: scale(1.1);
+    }
+    input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        pointer-events: all;
+        width: 1.25rem;
+        height: 1.25rem;
+        background-color: #D4AF37;
+        border-radius: 50%;
+        border: 2px solid #F3F4F6;
+        cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+        -moz-appearance: none;
+        pointer-events: all;
+        width: 1rem;
+        height: 1rem;
+        background-color: #D4AF37;
+        border-radius: 50%;
+        border: 2px solid #F3F4F6;
+        cursor: pointer;
+    }
+  </style>
+</head>
+
+<body class="bg-brand-dark text-brand-light antialiased" :class="{ 'sticky-bar-visible': nights > 0 && selectedVilla }">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/70 backdrop-blur border-b border-white/5">
+    <div class="container mx-auto px-4">
+      <nav class="flex items-center justify-between py-4">
+        <a href="index.html" class="text-2xl sm:text-3xl font-extrabold tracking-wide text-brand-gold">LUXEVILA.</a>
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#villas" class="hover:text-brand-gold">Vila</a>
+          <a href="#mapview" class="hover:text-brand-gold">Peta</a>
+          <a href="#reviews" class="hover:text-brand-gold">Testimoni</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center text-xs p-1 bg-brand-gray/70 rounded-md">
+            <button @click="setLang('id')" :class="currentLanguage==='id'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">ID</button>
+            <button @click="setLang('en')" :class="currentLanguage==='en'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">EN</button>
+          </div>
+          <div class="hidden md:flex items-center text-xs p-1 bg-brand-gray/70 rounded-md">
+            <button @click="setCurr('idr')" :class="currentCurrency==='idr'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">IDR</button>
+            <button @click="setCurr('usd')" :class="currentCurrency==='usd'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">USD</button>
+          </div>
+          <button class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-white/10 hover:bg-white/5"
+                  @click="mobileNav = !mobileNav" :aria-expanded="mobileNav" aria-label="Toggle navigation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                 viewBox="0 0 24 24" stroke="currentColor">
+              <path :class="mobileNav?'hidden':'block'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16" />
+              <path :class="mobileNav?'block':'hidden'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <div class="md:hidden" x-cloak x-show="mobileNav"
+           x-transition:enter="transition ease-out duration-150"
+           x-transition:enter-start="opacity-0 -translate-y-2"
+           x-transition:enter-end="opacity-100 translate-y-0"
+           x-transition:leave="transition ease-in duration-100"
+           x-transition:leave-start="opacity-100 translate-y-0"
+           x-transition:leave-end="opacity-0 -translate-y-2">
+        <div class="rounded-xl border border-white/10 bg-brand-gray/80 shadow-lg p-4 mb-4 space-y-2">
+          <a href="#villas" class="block py-2 px-3 rounded hover:bg-white/5" @click="mobileNav=false">Vila</a>
+          <a href="#mapview" class="block py-2 px-3 rounded hover:bg-white/5" @click="mobileNav=false">Peta</a>
+          <a href="#reviews" class="block py-2 px-3 rounded hover:bg-white/5" @click="mobileNav=false">Testimoni</a>
+          <a href="tentang-kami.html" class="block py-2 px-3 rounded hover:bg-white/5" @click="mobileNav=false">Tentang Kami</a>
+          <a href="faq.html" class="block py-2 px-3 rounded hover:bg-white/5" @click="mobileNav=false">FAQ</a>
+          <div class="flex items-center justify-between pt-3 border-t border-white/10">
+            <div class="flex items-center text-xs p-1 bg-black/30 rounded">
+              <button @click="setLang('id')" :class="currentLanguage==='id'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">ID</button>
+              <button @click="setLang('en')" :class="currentLanguage==='en'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">EN</button>
+            </div>
+            <div class="flex items-center text-xs p-1 bg-black/30 rounded">
+              <button @click="setCurr('idr')" :class="currentCurrency==='idr'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">IDR</button>
+              <button @click="setCurr('usd')" :class="currentCurrency==='usd'?'bg-brand-gold text-brand-dark':'text-brand-light/80'" class="px-2 py-1 rounded font-semibold">USD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pt-28">
+    <section class="relative">
+      <div class="container mx-auto px-4">
+        <div class="rounded-2xl overflow-hidden border border-white/10 bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=1974&auto=format&fit=crop')] bg-cover bg-center">
+          <div class="bg-black/60 p-10 sm:p-14 lg:p-20">
+            <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+              <span class="text-brand-gold">Temukan Vila Impian Anda</span>
+              <span class="block text-white">Layanan Personal via WhatsApp</span>
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-brand-light/90 max-w-2xl">
+              Jelajahi koleksi vila premium kami di berbagai destinasi terbaik Indonesia. Desain modern, fasilitas lengkap, dan pemandangan memukau menanti Anda.
+            </p>
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+              <a href="#villas" class="inline-flex items-center justify-center rounded-lg bg-brand-gold text-brand-dark font-bold py-3 px-6 hover:bg-opacity-90 transition-colors">
+                Lihat Semua Vila
+              </a>
+              <a :href="generalWaLink" @click="trackConversion('ClickWhatsApp', { from: 'hero_section' })"
+                 target="_blank"
+                 class="inline-flex items-center justify-center rounded-lg border-2 border-brand-gold text-brand-gold font-semibold py-3 px-6 hover:bg-brand-gold/10 transition-colors">
+                Hubungi Kami
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12">
+      <div class="container mx-auto px-4">
+        <div class="rounded-xl border border-white/10 bg-brand-gray/80 p-4 sm:p-6 shadow">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div class="lg:col-span-2">
+              <label for="filter-q" class="block text-sm mb-1 text-brand-light/80">Cari Nama / Lokasi</label>
+              <input id="filter-q" x-model.debounce.300ms="filters.q" type="text" class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold" placeholder="Misal: Puncak, Bali, Ubud" />
+            </div>
+            <div>
+              <label for="filter-min-bed" class="block text-sm mb-1 text-brand-light/80">Min. Kamar Tidur</label>
+              <select id="filter-min-bed" x-model.number="filters.minBedrooms" class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold h-full">
+                <option value="0">Semua</option>
+                <template x-for="n in 5">
+                  <option :value="n" x-text="n + '+'"></option>
+                </template>
+              </select>
+            </div>
+            <div class="lg:col-span-2" x-data="priceSlider" x-init="init()">
+                <label class="block text-sm mb-1 text-brand-light/80">Rentang Harga</label>
+                <div class="relative h-10 flex items-center">
+                    <div class="relative w-full h-1 bg-black/30 rounded-full">
+                        <div class="absolute h-1 bg-brand-gold rounded-full" :style="`left: ${minThumb}%; right: ${100 - maxThumb}%`"></div>
+                        <input type="range" :min="absMin" :max="absMax" x-model.number="minPrice" @input="onMinChange" class="absolute w-full h-1 opacity-0 z-10" style="pointer-events: none; -webkit-appearance: none;">
+                        <div class="absolute top-1/2 -translate-y-1/2 range-slider-thumb" :style="`left: ${minThumb}%`" @mousedown="thumb='min'" @touchstart="thumb='min'"></div>
+                        
+                        <input type="range" :min="absMin" :max="absMax" x-model.number="maxPrice" @input="onMaxChange" class="absolute w-full h-1 opacity-0 z-10" style="pointer-events: none; -webkit-appearance: none;">
+                        <div class="absolute top-1/2 -translate-y-1/2 range-slider-thumb" :style="`left: ${maxThumb}%`" @mousedown="thumb='max'" @touchstart="thumb='max'"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between text-xs text-brand-light/80 mt-1">
+                    <span x-text="formatCurrency(minPrice)"></span>
+                    <span x-text="formatCurrency(maxPrice)"></span>
+                </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-white/10">
+            <label class="block text-sm mb-2 text-brand-light/80">Filter Fasilitas</label>
+            <div class="flex flex-wrap gap-x-4 gap-y-2">
+                <template x-for="facility in allFacilities" :key="facility">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" 
+                            :value="facility" 
+                            x-model="filters.facilities"
+                            class="w-4 h-4 rounded bg-black/30 border-white/20 text-brand-gold focus:ring-brand-gold focus:ring-offset-brand-gray">
+                        <span class="capitalize" x-text="facility.replace('_', ' ')"></span>
+                    </label>
+                </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="villas" class="pb-2">
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between mb-5">
+            <div class="flex items-center gap-2 border border-white/10 p-1 rounded-lg bg-brand-gray">
+              <button @click="activeTab='list'" :class="activeTab==='list' ? 'bg-brand-gold text-brand-dark' : 'text-brand-light/80 hover:bg-white/5'"
+                      class="px-4 py-2 rounded-md font-semibold transition-colors">List View</button>
+              <button id="mapview" @click="activeTab='map'; $nextTick(() => initMap())" :class="activeTab==='map' ? 'bg-brand-gold text-brand-dark' : 'text-brand-light/80 hover:bg-white/5'"
+                      class="px-4 py-2 rounded-md font-semibold transition-colors">Map View</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-sm shrink-0">Urutkan:</label>
+              <select x-model="sortBy" class="rounded-lg bg-brand-gray border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold text-sm">
+                <option value="featured">Pilihan Editor</option>
+                <option value="price_asc">Harga Terendah</option>
+                <option value="price_desc">Harga Tertinggi</option>
+                <option value="rating_desc">Rating Tertinggi</option>
+              </select>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section x-show="activeTab==='list'">
+      <div class="container mx-auto px-4">
+        <div x-show="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <template x-for="i in 6" :key="i">
+            <div class="rounded-2xl overflow-hidden border border-white/10 bg-brand-gray">
+              <div class="h-60 sm:h-64 shimmer animate-shimmer"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-6 w-2/3 shimmer animate-shimmer rounded"></div>
+                <div class="h-4 w-1/2 shimmer animate-shimmer rounded"></div>
+                <div class="flex justify-between items-center mt-4">
+                    <div class="h-4 w-3/4 shimmer animate-shimmer rounded"></div>
+                    <div class="h-8 w-1/3 shimmer animate-shimmer rounded"></div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div x-show="!loading" x-transition class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <template x-for="villa in pagedVillas" :key="villa.id">
+            <article @click="openVillaModal(villa)"
+                     class="group bg-brand-gray rounded-2xl overflow-hidden border border-white/10 shadow-lg hover:shadow-brand-gold/20 cursor-pointer transition-all duration-300 hover:-translate-y-1">
+              <div class="relative">
+                <img :src="villa.images[0]" :alt="villa.name" class="w-full h-60 sm:h-64 object-cover" loading="lazy" />
+                <div class="absolute top-3 left-3 flex flex-col gap-2">
+                    <template x-if="villa.is_best_seller">
+                      <span class="bg-brand-gold text-brand-dark text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Best Seller</span>
+                    </template>
+                    <template x-if="villa.status_tag">
+                      <span class="bg-orange-500 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider" x-text="villa.status_tag"></span>
+                    </template>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur px-2 py-1 rounded text-sm flex items-center gap-1 text-brand-gold">
+                  <span x-html="renderStars(villa.rating)"></span>
+                  <span class="ml-1 text-xs text-white" x-text="villa.rating?.toFixed(1) || 'N/A'"></span>
+                </div>
+              </div>
+              <div class="p-5 flex flex-col">
+                <p class="text-sm text-brand-light/70 mb-1" x-text="villa.location"></p>
+                <h3 class="text-xl font-bold mb-3 flex-grow" x-text="villa.name"></h3>
+                <div class="flex items-center gap-4 text-brand-light/90">
+                  <span class="flex items-center gap-1.5 text-sm" :title="villa.max_guests + ' tamu'"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg> <span x-text="villa.max_guests"></span></span>
+                  <span class="flex items-center gap-1.5 text-sm" :title="villa.bedrooms + ' kamar tidur'"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M11 3a1 1 0 100 2h6a1 1 0 100-2h-6zM11 7a1 1 0 100 2h6a1 1 0 100-2h-6zM5 7a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" /><path d="M3 5a2 2 0 00-2 2v6a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2H3zm1 2a1 1 0 011-1h6a1 1 0 110 2H5a1 1 0 01-1-1z" /></svg> <span x-text="villa.bedrooms"></span></span>
+                  <span class="flex items-center gap-1.5 text-sm" :title="villa.bathrooms + ' kamar mandi'"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1h-2V3a1 1 0 011-1zm4 10a4 4 0 11-8 0 4 4 0 018 0zm-4-1a3 3 0 100 6 3 3 0 000-6z" clip-rule="evenodd" /></svg> <span x-text="villa.bathrooms"></span></span>
+                </div>
+                <div class="mt-4 border-t border-white/10 pt-4 flex items-end justify-between">
+                    <span class="text-sm font-medium text-brand-light/70">Mulai dari</span>
+                    <div class="text-right">
+                        <span class="text-xl font-extrabold text-brand-gold" x-text="formatCurrency(currentCurrency === 'idr' ? villa.price_idr : villa.price_usd)"></span>
+                        <span class="text-xs text-brand-light/70">/ malam</span>
+                    </div>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+
+        <div x-show="!loading && totalItems===0" class="text-center py-16 text-brand-light/70 border-2 border-dashed border-brand-gray rounded-2xl">
+            <h3 class="text-xl font-semibold">Vila Tidak Ditemukan</h3>
+            <p class="mt-2">Coba ubah kata kunci pencarian atau reset filter Anda.</p>
+            <button @click="resetFilters()" class="mt-4 px-4 py-2 rounded-lg border border-white/10 bg-brand-gray hover:bg-white/5">Reset Filter</button>
+        </div>
+
+        <div x-show="!loading && totalPages>1" class="flex flex-wrap items-center justify-center gap-2 mt-12">
+          <button @click="goPrev()" :disabled="currentPage===1"
+                  class="px-4 py-2 rounded-lg border border-white/10 bg-brand-gray hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            « Sebelumnya
+          </button>
+          <template x-for="p in pagesToShow" :key="p">
+            <button @click="goPage(p)" :class="currentPage===p ? 'bg-brand-gold text-brand-dark' : 'bg-brand-gray hover:bg-white/5'"
+                    class="w-10 h-10 rounded-lg border border-white/10 font-semibold transition-colors" x-text="p"></button>
+          </template>
+          <button @click="goNext()" :disabled="currentPage===totalPages"
+                  class="px-4 py-2 rounded-lg border border-white/10 bg-brand-gray hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            Selanjutnya »
+            </button>
+        </div>
+      </div>
+    </section>
+
+    <section x-show="activeTab==='map'" x-transition>
+      <div class="container mx-auto px-4">
+        <div class="rounded-2xl border border-white/10 overflow-hidden shadow-lg">
+          <div id="leafletMap" class="w-full h-[70vh] bg-brand-gray"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" class="py-24 overflow-hidden">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-center mb-12">Testimoni Tamu Kami</h2>
+        <div x-show="!loading && reviews.length > 0" x-data="{
+                active: 0,
+                get a() { return this.active },
+                set a(value) {
+                  const maxSlide = this.reviews.length - (window.innerWidth < 768 ? 1 : (window.innerWidth < 1024 ? 2 : 3));
+                  this.active = Math.max(0, Math.min(value, maxSlide));
+                },
+                get reviewToShow() {
+                  if (window.innerWidth < 768) return 1;
+                  if (window.innerWidth < 1024) return 2;
+                  return 3;
+                },
+                get maxSlide() {
+                    return this.reviews.length - this.reviewToShow;
+                }
+             }" 
+             @resize.window="a=a"
+             class="relative">
+          
+          <div class="w-full overflow-hidden">
+            <div class="flex transition-transform duration-500 ease-out" 
+                 :style="`transform: translateX(-${a * (100 / reviewToShow)}%)`">
+              <template x-for="rv in reviews" :key="rv.id">
+                <div class="p-2 md:p-4 shrink-0" :style="`width: ${100 / reviewToShow}%`">
+                  <div class="rounded-xl border border-white/10 bg-brand-gray p-6 text-center h-full flex flex-col items-center">
+                    <img :src="rv.avatar" :alt="rv.name" loading="lazy" class="w-20 h-20 rounded-full object-cover border-2 border-brand-gold mb-4">
+                    <p class="text-brand-light/90 leading-relaxed italic text-sm flex-grow">" <span x-text="rv.comment"></span> "</p>
+                    <div class="mt-4 pt-4 border-t border-white/10 w-full">
+                      <h3 class="font-bold text-lg" x-text="rv.name"></h3>
+                      <div class="text-brand-gold flex justify-center mt-2" x-html="renderStars(rv.rating)"></div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <button @click="a--" :disabled="a === 0" class="absolute top-1/2 -left-2 md:-left-4 -translate-y-1/2 bg-brand-gray/50 hover:bg-brand-gold hover:text-brand-dark p-2 rounded-full disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <button @click="a++" :disabled="a >= maxSlide" class="absolute top-1/2 -right-2 md:-right-4 -translate-y-1/2 bg-brand-gray/50 hover:bg-brand-gold hover:text-brand-dark p-2 rounded-full disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-brand-dark border-t border-white/10 pt-16">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl sm:text-4xl font-extrabold">Siap Untuk Liburan Impian Anda?</h2>
+      <p class="mt-4 text-brand-light/70 max-w-2xl mx-auto">Jangan ragu untuk bertanya. Tim kami siap membantu Anda 24/7 untuk menemukan vila yang sempurna sesuai kebutuhan Anda.</p>
+      <a :href="generalWaLink" @click="trackConversion('ClickWhatsApp', { from: 'footer_section' })" target="_blank" class="mt-8 inline-flex items-center gap-3 rounded-lg bg-brand-gold text-brand-dark font-bold py-4 px-8 hover:bg-opacity-90 transition-all transform hover:scale-105">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163A11.867 11.867 0 010 11.99C0 5.364 5.373 0 12 0s12 5.364 12 11.99c0 6.627-5.373 12.01-12 12.01a11.95 11.95 0 01-6.119-1.688L.057 24zM6.6 20.013c1.676.995 3.276 1.591 5.4 1.591 5.448 0 9.886-4.429 9.886-9.885C21.886 6.26 17.448 1.83 12 1.83 6.554 1.83 2.114 6.26 2.114 11.72c0 2.31.72 4.013 1.934 5.64l-.51 3.724 3.062-.07zm11.533-5.49c-.07-.117-.256-.186-.535-.326-.279-.14-1.65-.814-1.904-.907-.256-.093-.442-.14-.628.14-.187.28-.721.907-.885 1.094-.163.186-.326.21-.605.07-.279-.14-1.18-.433-2.247-1.38-.83-.74-1.39-1.65-1.553-1.93-.163-.28-.017-.433.124-.573.128-.127.279-.326.419-.488.14-.163.187-.28.279-.466.093-.187.047-.35-.023-.49-.07-.14-.628-1.511-.86-2.07-.226-.542-.456-.468-.628-.476l-.535-.01c-.163 0-.488.07-.744.35-.256.279-.977.953-.977 2.323s1 2.695 1.14 2.882c.14.186 1.977 3.02 4.785 4.229.669.289 1.19.462 1.596.591.67.214 1.28.184 1.762.112.537-.08 1.65-.673 1.884-1.325.233-.651.233-1.21.163-1.326z"/></svg>
+        <span>Konsultasi via WhatsApp</span>
+      </a>
+    </div>
+    <div class="mt-16 bg-black/20">
+      <div class="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between">
+        <div class="text-sm text-brand-light/60 text-center sm:text-left">
+          <span class="font-bold text-lg text-brand-gold mr-2">LUXEVILA.</span>
+          © <span x-text="new Date().getFullYear()"></span> All rights reserved.
+        </div>
+        <div class="flex items-center gap-4 text-brand-light/80">
+            <a href="tentang-kami.html" class="hover:text-brand-gold">Tentang Kami</a>
+            <a href="faq.html" class="hover:text-brand-gold">FAQ</a>
+            <a href="blog/index.html" class="hover:text-brand-gold">Blog</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a :href="generalWaLink" @click="trackConversion('ClickWhatsApp', { from: 'floating_button' })"
+     target="_blank"
+     class="fixed bottom-6 right-6 z-40 inline-flex md:hidden items-center justify-center w-14 h-14 rounded-full bg-green-500 text-white shadow-lg hover:bg-green-600 transition-transform hover:scale-110"
+     aria-label="WhatsApp">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163A11.867 11.867 0 010 11.99C0 5.364 5.373 0 12 0s12 5.364 12 11.99c0 6.627-5.373 12.01-12 12.01a11.95 11.95 0 01-6.119-1.688L.057 24zM6.6 20.013c1.676.995 3.276 1.591 5.4 1.591 5.448 0 9.886-4.429 9.886-9.885C21.886 6.26 17.448 1.83 12 1.83 6.554 1.83 2.114 6.26 2.114 11.72c0 2.31.72 4.013 1.934 5.64l-.51 3.724 3.062-.07zm11.533-5.49c-.07-.117-.256-.186-.535-.326-.279-.14-1.65-.814-1.904-.907-.256-.093-.442-.14-.628.14-.187.28-.721.907-.885 1.094-.163.186-.326.21-.605.07-.279-.14-1.18-.433-2.247-1.38-.83-.74-1.39-1.65-1.553-1.93-.163-.28-.017-.433.124-.573.128-.127.279-.326.419-.488.14-.163.187-.28.279-.466.093-.187.047-.35-.023-.49-.07-.14-.628-1.511-.86-2.07-.226-.542-.456-.468-.628-.476l-.535-.01c-.163 0-.488.07-.744.35-.256.279-.977.953-.977 2.323s1 2.695 1.14 2.882c.14.186 1.977 3.02 4.785 4.229.669.289 1.19.462 1.596.591.67.214 1.28.184 1.762.112.537-.08 1.65-.673 1.884-1.325.233-.651.233-1.21.163-1.326z"/></svg>
+  </a>
+
+  <div x-show="selectedVilla" x-cloak
+       class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[999] p-4"
+       @keydown.escape.window="closeVillaModal()"
+       x-transition:enter="transition ease-out duration-200"
+       x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+       x-transition:leave="transition ease-in duration-150"
+       x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+    <div @click.self="closeVillaModal()" class="w-full h-full absolute inset-0"></div>
+    <div class="bg-brand-gray rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col border border-white/10 relative">
+      <div class="flex-shrink-0 p-5 sm:p-6 relative border-b border-white/10">
+        <button @click="closeVillaModal()"
+                class="absolute top-4 right-4 text-white/70 hover:text-white text-3xl leading-none"
+                aria-label="Close">×</button>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-gold" x-text="selectedVilla?.name"></h2>
+        <div class="flex items-center gap-4">
+            <p class="text-brand-light/80 mt-1" x-text="selectedVilla?.location"></p>
+            <div class="mt-1 text-sm bg-red-500/20 text-red-300 px-2 py-0.5 rounded-md border border-red-400/50" x-show="liveViewers > 0">
+                <span class="font-bold" x-text="`👀 ${liveViewers} orang sedang melihat vila ini`"></span>
+            </div>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 p-5 sm:p-6">
+          <div class="lg:col-span-3">
+            <div x-data="{ idx: 0 }">
+              <div class="mb-3 rounded-xl overflow-hidden bg-black/40 border border-white/10">
+                <img :src="selectedVilla?.images[idx]" :alt="'Foto ' + (idx + 1) + ' ' + selectedVilla?.name"
+                     class="w-full h-72 sm:h-80 lg:h-96 object-cover" loading="lazy" />
+              </div>
+              <div class="grid grid-cols-4 gap-3">
+                <template x-for="(img, i) in selectedVilla?.images" :key="i">
+                  <button @click="idx = i"
+                          :class="i===idx ? 'ring-2 ring-brand-gold' : 'ring-1 ring-transparent hover:ring-white/50'"
+                          class="relative aspect-video rounded-md overflow-hidden focus:outline-none transition">
+                    <img :src="img" class="absolute inset-0 w-full h-full object-cover" :alt="'Thumbnail '+(i+1)" loading="lazy" />
+                  </button>
+                </template>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <h3 class="text-xl font-bold text-brand-gold">Tentang Vila Ini</h3>
+              <p class="mt-3 text-brand-light/90"
+                 x-text="currentLanguage==='id' ? selectedVilla?.description_id : selectedVilla?.description_en"></p>
+
+              <h3 class="text-xl font-bold text-brand-gold mt-6 mb-3">Fasilitas</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-brand-light/90">
+                <template x-for="facility in selectedVilla?.facilities" :key="facility">
+                  <div class="flex items-center gap-3">
+                    <span class="text-brand-gold" x-html="facilityIcons[facility] || facilityIcons.default"></span>
+                    <span class="capitalize" x-text="facility.replace('_',' ')"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-white/10">
+              <h3 class="text-xl font-bold text-brand-gold mb-3">Bagikan Vila Ini</h3>
+              <div class="flex items-center gap-3">
+                  <a :href="`https://api.whatsapp.com/send?text=${encodeURIComponent('Cek vila keren ini: ' + villaShareUrl)}`" target="_blank" class="px-4 py-2 rounded-lg bg-green-500 text-white text-sm font-semibold">WhatsApp</a>
+                  <a :href="`https://t.me/share/url?url=${encodeURIComponent(villaShareUrl)}&text=${encodeURIComponent('Cek vila keren ini!')}`" target="_blank" class="px-4 py-2 rounded-lg bg-sky-500 text-white text-sm font-semibold">Telegram</a>
+                  <button @click="copyShareLink($event.target)" class="px-4 py-2 rounded-lg bg-brand-dark border border-white/10 text-sm font-semibold">Salin Link</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <div class="sticky top-0">
+                <h3 class="text-xl font-bold text-brand-gold mb-3">Lokasi</h3>
+                <div class="w-full h-56 rounded-xl overflow-hidden border border-white/10">
+                  <iframe :src="selectedVilla?.google_maps_embed_url" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+
+                <div class="mt-6 p-4 rounded-xl border border-white/10 bg-black/30">
+                  <h3 class="text-lg font-bold mb-2">Pilih Tanggal</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                    <div>
+                      <label for="checkin" class="block text-sm mb-1">Check-in</label>
+                      <input id="checkin" class="w-full rounded-lg bg-brand-dark border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold" placeholder="Pilih tanggal" readonly />
+                    </div>
+                    <div>
+                      <label for="checkout" class="block text-sm mb-1">Check-out</label>
+                      <input id="checkout" class="w-full rounded-lg bg-brand-dark border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold" placeholder="Pilih tanggal" readonly />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-3 mt-3">
+                    <div>
+                      <label for="contact-name" class="block text-sm mb-1">Nama Lengkap</label>
+                      <input id="contact-name" x-model="contact.name" type="text" class="w-full rounded-lg bg-brand-dark border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold" placeholder="Nama Anda" />
+                    </div>
+                    <div>
+                      <label for="contact-guests" class="block text-sm mb-1">Jumlah Tamu</label>
+                      <input id="contact-guests" x-model.number="contact.guests" min="1" :max="selectedVilla?.max_guests" type="number" class="w-full rounded-lg bg-brand-dark border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-gold" placeholder="Misal: 6" />
+                    </div>
+                  </div>
+
+                  <div class="mt-4 text-sm space-y-1" x-show="nights > 0" x-transition>
+                    <div class="border-t border-white/10 my-3"></div>
+                    <div class="flex justify-between">
+                      <span><span x-text="formatCurrency(pricePerNight)"></span> x <span x-text="nights"></span> malam</span>
+                      <span x-text="formatCurrency(subtotalPrice)"></span>
+                    </div>
+                    <template x-if="promo.longStay || promo.midWeek">
+                      <div class="p-2 rounded border border-brand-gold/40 bg-brand-gold/10 text-brand-gold font-semibold">
+                        <div x-show="promo.longStay" class="flex justify-between"><span>Diskon Long Stay (15%)</span> <span>-<span x-text="formatCurrency(subtotalPrice * 0.15)"></span></span></div>
+                        <div x-show="promo.midWeek" class="flex justify-between"><span>Diskon Mid-week (10%)</span> <span>-<span x-text="formatCurrency(subtotalPrice * 0.10)"></span></span></div>
+                      </div>
+                    </template>
+                    <div class="border-t border-white/10 my-2"></div>
+                    <div class="flex justify-between font-extrabold text-brand-gold text-base mt-1">
+                      <span>Total Biaya</span>
+                      <span x-text="formatCurrency(totalPrice)"></span>
+                    </div>
+                  </div>
+                  <div x-show="nights === 0" class="text-center text-sm text-brand-light/70 py-4">Pilih tanggal untuk melihat total harga.</div>
+
+                  <a :href="waBookingLink" :class="!isBookingFormValid ? 'opacity-50 cursor-not-allowed' : 'hover:bg-opacity-90'" @click="trackConversion('ClickWhatsApp', { from: 'booking_form' })" target="_blank"
+                     class="mt-4 w-full text-center block bg-brand-gold text-brand-dark font-bold py-3 px-6 rounded-lg transition">
+                    Cek Ketersediaan via WA
+                  </a>
+                  
+                  <div x-show="!isBookingFormValid && (checkinDate || contact.name)" class="text-center text-red-400 text-xs mt-2" x-transition>
+                    Harap isi Nama Lengkap, Jumlah Tamu, serta tanggal Check-in & Check-out.
+                  </div>
+
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div x-show="showExitIntent" x-transition class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4" @keydown.escape.window="showExitIntent = false" x-cloak>
+    <div @click.self="showExitIntent = false" class="absolute inset-0"></div>
+    <div class="relative bg-brand-gray border border-brand-gold/50 rounded-2xl max-w-md w-full text-center p-8 m-4 shadow-2xl" 
+        x-transition:enter="transition ease-out duration-300" 
+        x-transition:enter-start="opacity-0 scale-90" 
+        x-transition:enter-end="opacity-100 scale-100">
+      <button @click="showExitIntent = false" class="absolute top-3 right-3 text-white/50 hover:text-white text-2xl">&times;</button>
+      <h3 class="text-2xl font-extrabold text-brand-gold">Tunggu, Jangan Pergi!</h3>
+      <p class="mt-2 text-brand-light/80">Dapatkan **Diskon Spesial** untuk pemesanan pertama Anda jika booking melalui WhatsApp minggu ini!</p>
+      <a :href="generalWaLink" @click="trackConversion('ClickWhatsApp', { from: 'exit_intent' })" target="_blank" class="mt-6 inline-flex items-center justify-center w-full bg-brand-gold text-brand-dark font-bold py-3 px-6 rounded-lg">
+        Klaim Diskon via WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <div x-show="nights > 0 && selectedVilla" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-full" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-full" class="fixed bottom-0 left-0 right-0 z-[998] bg-brand-gray/90 backdrop-blur-sm border-t border-white/10 p-3 flex items-center justify-between gap-4 shadow-lg" x-cloak>
+    <div class="text-sm">
+      <span class="block text-brand-light/70">Estimasi Biaya (<span x-text="nights"></span> malam)</span>
+      <span class="block text-xl font-bold text-brand-gold" x-text="formatCurrency(totalPrice)"></span>
+    </div>
+    <a :href="waBookingLink" @click="trackConversion('ClickWhatsApp', { from: 'sticky_bar' })" target="_blank" class="bg-brand-gold text-brand-dark font-bold py-3 px-5 rounded-lg text-sm text-center shrink-0">
+      Lanjut via WA
+    </a>
+  </div>
+
+  <script id="seoSchema" type="application/ld+json">{}</script>
+
+  <script>
+    function priceSlider() {
+        return {
+            thumb: '',
+            minPrice: 0,
+            maxPrice: 0,
+            absMin: 0,
+            absMax: 100,
+            init() {
+                this.minPrice = this.$store.app.priceRange.min;
+                this.maxPrice = this.$store.app.priceRange.max;
+                this.absMin = this.$store.app.priceRange.min;
+                this.absMax = this.$store.app.priceRange.max;
+
+                this.$watch('this.$store.app.filters.minPrice', (val) => this.minPrice = val);
+                this.$watch('this.$store.app.filters.maxPrice', (val) => this.maxPrice = val);
+
+                const move = (e) => {
+                    if (!this.thumb) return;
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const rect = this.$el.getBoundingClientRect();
+                    let percent = (clientX - rect.left) / rect.width;
+                    percent = Math.max(0, Math.min(1, percent));
+                    const newValue = Math.round(this.absMin + percent * (this.absMax - this.absMin));
+
+                    if (this.thumb === 'min') {
+                        this.minPrice = Math.min(newValue, this.maxPrice - 1);
+                    } else {
+                        this.maxPrice = Math.max(newValue, this.minPrice + 1);
+                    }
+                };
+                const up = () => {
+                    this.$store.app.filters.minPrice = this.minPrice;
+                    this.$store.app.filters.maxPrice = this.maxPrice;
+                    this.thumb = '';
+                };
+                
+                window.addEventListener('mousemove', move);
+                window.addEventListener('mouseup', up);
+                window.addEventListener('touchmove', move);
+                window.addEventListener('touchend', up);
+            },
+            onMinChange(e) { this.minPrice = Math.min(Number(e.target.value), this.maxPrice - 1); this.$store.app.filters.minPrice = this.minPrice; },
+            onMaxChange(e) { this.maxPrice = Math.max(Number(e.target.value), this.minPrice + 1); this.$store.app.filters.maxPrice = this.maxPrice; },
+            get minThumb() { return 100 * (this.minPrice - this.absMin) / (this.absMax - this.absMin); },
+            get maxThumb() { return 100 * (this.maxPrice - this.absMin) / (this.absMax - this.absMin); },
+            formatCurrency(amount) { return this.$store.app.formatCurrency(amount); },
+        }
+    }
+
+    function villaApp() {
+      return {
+        // State
+        loading: true,
+        mobileNav: false,
+        activeTab: 'list',
+        currentLanguage: 'id',
+        currentCurrency: 'idr',
+        exchangeRate: 15500,
+        settings: { whatsappNumber: '' },
+        allVillas: [],
+        reviews: [],
+        selectedVilla: null,
+        liveViewers: 0,
+        nights: 0,
+        pricePerNight: 0,
+        subtotalPrice: 0,
+        totalDiscount: 0,
+        totalPrice: 0,
+        promo: {longStay:false, midWeek:false},
+        checkinDate: null,
+        checkoutDate: null,
+        contact: { name:'', guests:1 },
+        allFacilities: [],
+        filters: { q:'', minBedrooms:0, minPrice:0, maxPrice:0, facilities: [] },
+        sortBy: 'featured',
+        pageSize: 6,
+        currentPage: 1,
+        map: null,
+        markers: [],
+        showExitIntent: false,
+        priceRange: { min: 0, max: 5000000 },
+        facilityIcons: {
+          wifi: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071a10 10 0 0114.142 0M1.394 8.536a14.5 14.5 0 0121.212 0" /></svg>',
+          pool: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h10a2 2 0 002-2v-1a2 2 0 012-2h1.945C21.42 11 22 11.58 22 12.354V17.647c0 .773-.58 1.353-1.354 1.353H3.354C2.58 19 2 18.423 2 17.647V12.354C2 11.58 2.58 11 3.354 11z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9H6a2 2 0 00-2 2v2" /></svg>',
+          kitchen: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283-.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>',
+          parking: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>',
+          tv: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>',
+          bbq: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7.014A8.003 8.003 0 0122 12c0 3.771-2.59 6.957-6.028 7.857l-2.315-2.314z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18a6 6 0 100-12 6 6 0 000 12z" /></svg>',
+          ac: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>',
+          default: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>'
+        },
+
+        async init() {
+            // Setup a global store for shared state
+            Alpine.store('app', this);
+
+            try {
+                const res = await fetch('data.json');
+                if (!res.ok) throw new Error('Network response was not ok');
+                const data = await res.json();
+                this.settings = data.settings || { whatsappNumber: '' };
+                this.exchangeRate = data.settings?.exchangeRate?.usd_to_idr || this.exchangeRate;
+                this.allVillas = data.villas || [];
+                this.reviews = data.reviews || [];
+
+                this.calculateInitialPriceRange();
+
+                const allFacilitiesSet = new Set();
+                this.allVillas.forEach(villa => {
+                    if (Array.isArray(villa.facilities)) {
+                        villa.facilities.forEach(f => allFacilitiesSet.add(f));
+                    }
+                });
+                this.allFacilities = Array.from(allFacilitiesSet).sort();
+                
+                this.loading = false;
+                
+                const urlParams = new URLSearchParams(window.location.search);
+                const villaIdToOpen = urlParams.get('villa');
+                if (villaIdToOpen) {
+                    this.$nextTick(() => this.openVillaById(parseInt(villaIdToOpen)));
+                }
+            
+                document.addEventListener('mouseleave', (e) => {
+                if (e.clientY <= 0 && !sessionStorage.getItem('exitIntentShown')) {
+                    this.showExitIntent = true;
+                    this.trackConversion('ExitIntentShown');
+                    sessionStorage.setItem('exitIntentShown', 'true');
+                }
+                });
+
+                this.updateSEOJsonLD();
+                this.$watch('filteredVillas', () => { this.currentPage = 1; });
+                this.$watch('activeTab', (tab) => { if(tab==='map') this.$nextTick(()=>this.initMap()) });
+            } catch (e) {
+                console.error("Gagal memuat data.json:", e);
+                this.loading = false;
+            }
+        },
+        
+        calculateInitialPriceRange() {
+            if (this.allVillas.length === 0) return;
+            const prices = this.allVillas.map(v => this.currPrice(v));
+            const min = Math.min(...prices);
+            const max = Math.max(...prices);
+            this.priceRange.min = 0; // or Math.floor(min / 100000) * 100000;
+            this.priceRange.max = Math.ceil(max / 1000000) * 1000000; // Round up to nearest million
+            this.filters.minPrice = this.priceRange.min;
+            this.filters.maxPrice = this.priceRange.max;
+        },
+
+        trackConversion(eventName, params = {}) {
+            console.log(`Tracking Event: ${eventName}`, params);
+            if (typeof fbq !== 'undefined') {
+                fbq('track', eventName, params);
+            }
+            if (typeof gtag !== 'undefined') {
+                gtag('event', eventName, params);
+            }
+        },
+        
+        copyShareLink(button) {
+            navigator.clipboard.writeText(this.villaShareUrl);
+            const originalText = button.innerText;
+            button.innerText = 'Tersalin!';
+            setTimeout(() => {
+                button.innerText = originalText;
+            }, 2000);
+        },
+        
+        get generalWaLink() {
+            const text = 'Halo LUXEVILA, saya tertarik dengan penawaran dari website.';
+            return `https://api.whatsapp.com/send?phone=${this.settings.whatsappNumber}&text=${encodeURIComponent(text)}&utm_source=website&utm_medium=organic&utm_campaign=general_cta`;
+        },
+        
+        get waBookingLink(){
+          if(!this.selectedVilla) return this.generalWaLink;
+
+          const ci = this._fpIn?.input.value || 'Belum dipilih';
+          const co = this._fpOut?.input.value || 'Belum dipilih';
+
+          let txt = [
+            `*Permintaan Cek Ketersediaan Vila*`,
+            `-----------------------------------`,
+            `Halo, saya ingin menanyakan ketersediaan vila berikut:`,
+            `*Nama Vila:* ${this.selectedVilla.name}`,
+            `*Lokasi:* ${this.selectedVilla.location}`,
+            ``,
+            `*Detail Rencana Inap:*`,
+            `- Rencana Check-in: *${ci}*`,
+            `- Rencana Check-out: *${co}*`,
+          ];
+          
+          if(this.nights > 0){
+              txt.push(`- Jumlah Malam: *${this.nights} malam*`);
+          }
+          if(this.contact.guests > 1){
+              txt.push(`- Jumlah Tamu: *${this.contact.guests} orang*`);
+          }
+          if(this.contact.name){
+              txt.push(`- Atas Nama: *${this.contact.name}*`);
+          }
+
+          txt.push(``, `Mohon informasinya mengenai ketersediaan dan total biayanya. Terima kasih.`);
+
+          return `https://api.whatsapp.com/send?phone=${this.settings.whatsappNumber}&text=${encodeURIComponent(txt.join('\n'))}&utm_source=website&utm_medium=booking_form&utm_campaign=villa_${this.selectedVilla.id}`;
+        },
+        
+        get villaShareUrl() {
+            if (!this.selectedVilla) return window.location.origin;
+            return `${window.location.origin}${window.location.pathname}?villa=${this.selectedVilla.id}`;
+        },
+        
+        setLang(code){ this.currentLanguage = code; },
+        setCurr(code){ this.currentCurrency = code; this.recalcTotal(); },
+        formatCurrency(amount){
+          const isIDR = this.currentCurrency==='idr';
+          return new Intl.NumberFormat(isIDR?'id-ID':'en-US', {
+            style:'currency', currency:isIDR?'IDR':'USD',
+            minimumFractionDigits: 0, maximumFractionDigits: 0
+          }).format(Number(amount||0));
+        },
+        formatDate(s){ try{ return new Date(s).toLocaleDateString('id-ID',{year:'numeric',month:'long',day:'numeric'});}catch{return s} },
+        renderStars(rating=0){
+          let html = '';
+          for (let i = 1; i <= 5; i++) {
+            html += `<svg class="w-4 h-4 ${i <= rating ? 'text-yellow-400' : 'text-gray-400'}" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>`;
+          }
+          return `<span class="flex items-center">${html}</span>`;
+        },
+
+        resetFilters() {
+            this.filters.q = '';
+            this.filters.minBedrooms = 0;
+            this.filters.facilities = [];
+            this.filters.minPrice = this.priceRange.min;
+            this.filters.maxPrice = this.priceRange.max;
+        },
+        get filteredVillas(){
+          const q = this.filters.q.trim().toLowerCase();
+          const minBed = Number(this.filters.minBedrooms)||0;
+          const minP = Number(this.filters.minPrice)||0;
+          const maxP = Number(this.filters.maxPrice)||0;
+          const reqFacilities = this.filters.facilities;
+
+          return (this.allVillas||[]).filter(v=>{
+            if(q && !(v.name+' '+v.location).toLowerCase().includes(q)) return false;
+            if(minBed && (v.bedrooms||0) < minBed) return false;
+            
+            if(reqFacilities.length > 0) {
+                if (!Array.isArray(v.facilities) || !reqFacilities.every(facility => v.facilities.includes(facility))) return false;
+            }
+
+            const price = this.currentCurrency==='idr' ? v.price_idr : v.price_usd;
+            if(minP && price < minP) return false;
+            if(maxP && price > maxP) return false;
+            return true;
+          });
+        },
+        get sortedVillas(){
+          let list = [...this.filteredVillas];
+          switch(this.sortBy){
+            case 'price_asc': list.sort((a,b)=> this.currPrice(a) - this.currPrice(b)); break;
+            case 'price_desc': list.sort((a,b)=> this.currPrice(b) - this.currPrice(a)); break;
+            case 'rating_desc': list.sort((a,b)=> (b.rating||0) - (a.rating||0)); break;
+            default:
+              list.sort((a,b)=> (b.is_best_seller?1:0)-(a.is_best_seller?0:0) || (b.rating||0)-(a.rating||0));
+          }
+          return list;
+        },
+        currPrice(v){ return this.currentCurrency === 'idr' ? v.price_idr : v.price_usd; },
+
+        get totalItems(){ return this.sortedVillas.length; },
+        get totalPages(){ return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); },
+        get pagedVillas(){
+          if(this.currentPage > this.totalPages) this.currentPage = this.totalPages;
+          const start = (this.currentPage - 1) * this.pageSize;
+          return this.sortedVillas.slice(start, start + this.pageSize);
+        },
+        goPrev(){ if(this.currentPage>1) this.currentPage--; },
+        goNext(){ if(this.currentPage<this.totalPages) this.currentPage++; },
+        goPage(p){ this.currentPage = p; },
+        get pagesToShow(){
+          const total = this.totalPages, curr = this.currentPage, arr=[];
+          if(total <= 5) { for(let i=1; i<=total; i++) arr.push(i); return arr; }
+          if(curr > 2) arr.push(1);
+          if(curr > 3) arr.push('...');
+          for(let i = Math.max(2, curr - 1); i <= Math.min(total - 1, curr + 1); i++) arr.push(i);
+          if(curr < total - 2) arr.push('...');
+          if(curr < total - 1) arr.push(total);
+          return arr;
+        },
+        
+        get isBookingFormValid() {
+            return this.checkinDate && this.checkoutDate && this.contact.name.trim() !== '' && this.contact.guests > 0;
+        },
+
+        openVillaById(id) {
+            const villa = this.allVillas.find(v => v.id === id);
+            if (villa) {
+                this.openVillaModal(villa);
+            }
+        },
+        openVillaModal(villa){
+          this.selectedVilla = villa;
+          this.liveViewers = Math.floor(Math.random() * 10) + 3; // Random number between 3 and 12
+          document.body.classList.add('modal-open');
+          this.pricePerNight = this.currPrice(villa);
+          this.contact.guests = Math.min(this.contact.guests || 1, villa.max_guests);
+          this.$nextTick(() => this.initCalendars(villa));
+          this.trackConversion('ViewContent', { content_name: villa.name, content_id: villa.id, value: this.currPrice(villa), currency: this.currentCurrency.toUpperCase() });
+        },
+        closeVillaModal(){
+          this.selectedVilla = null;
+          this.liveViewers = 0;
+          document.body.classList.remove('modal-open');
+          this.nights = 0; this.subtotalPrice = 0; this.totalPrice = 0; this.totalDiscount = 0;
+          this.promo = {longStay:false, midWeek:false};
+          this.checkinDate = this.checkoutDate = null;
+          this.contact = { name:'', guests:1 };
+          if(this._fpIn) this._fpIn.destroy();
+          if(this._fpOut) this._fpOut.destroy();
+          window.history.pushState({}, '', window.location.pathname);
+        },
+
+        _fpIn:null, _fpOut:null,
+        initCalendars(villa){
+          const today = new Date(); today.setHours(0,0,0,0);
+          if(this._fpIn) this._fpIn.destroy();
+          if(this._fpOut) this._fpOut.destroy();
+
+          this._fpIn = flatpickr('#checkin', {
+            dateFormat: 'Y-m-d', minDate: 'today',
+            disable: villa.booked_dates || [],
+            onChange: (sel) => {
+              this.checkinDate = sel[0] || null;
+              if (this.checkoutDate && this.checkinDate >= this.checkoutDate) {
+                  this.checkoutDate = null;
+                  this._fpOut.clear();
+              }
+              const minOut = this.checkinDate ? new Date(this.checkinDate.getTime() + 86400000) : 'today';
+              this._fpOut.set('minDate', minOut);
+              this.recalcTotal();
+            }
+          });
+          this._fpOut = flatpickr('#checkout', {
+            dateFormat: 'Y-m-d', minDate: new Date(today.getTime() + 86400000),
+            disable: villa.booked_dates || [],
+            onChange: (sel) => {
+              this.checkoutDate = sel[0] || null;
+              this.recalcTotal();
+            }
+          });
+        },
+        recalcTotal(){
+          if (this.checkinDate && this.checkoutDate && this.checkoutDate > this.checkinDate) {
+            this.nights = Math.round((this.checkoutDate - this.checkinDate) / 86400000);
+          } else {
+            this.nights = 0;
+          }
+          this.pricePerNight = this.selectedVilla ? this.currPrice(this.selectedVilla) : 0;
+          this.subtotalPrice = this.nights * this.pricePerNight;
+          this.promo.longStay = this.nights >= 7;
+          const checkinDay = this.checkinDate ? this.checkinDate.getDay() : null;
+          this.promo.midWeek = checkinDay >= 1 && checkinDay <= 4;
+          let discountRate = (this.promo.longStay ? 0.15 : 0) + (this.promo.midWeek ? 0.10 : 0);
+          this.totalDiscount = this.subtotalPrice * discountRate;
+          this.totalPrice = this.subtotalPrice - this.totalDiscount;
+        },
+
+        initMap(){
+          if(!this.map) {
+            this.map = L.map('leafletMap').setView([-2.5, 118], 5);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+              attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+              subdomains: 'abcd', maxZoom: 19
+            }).addTo(this.map);
+          }
+          this.refreshMarkers();
+        },
+        refreshMarkers(){
+          if(!this.map) return;
+          this.markers.forEach(m => this.map.removeLayer(m));
+          this.markers = [];
+          const group = [];
+          this.filteredVillas.forEach(v => {
+            if(typeof v.lat !== 'number' || typeof v.lng !== 'number') return;
+            
+            const popupContent = `
+                <div class="text-base font-bold">${v.name}</div>
+                <div class="text-sm text-brand-light/80 -mt-1">${v.location}</div>
+                <button onclick="window.dispatchEvent(new CustomEvent('open-villa-modal', { detail: { villaId: ${v.id} } }))" 
+                        class="mt-2 text-center w-full bg-brand-gold text-brand-dark font-bold py-1 px-3 rounded-md hover:bg-opacity-80 transition-opacity">
+                  Lihat Detail
+                </button>
+            `;
+            
+            const marker = L.marker([v.lat, v.lng]).addTo(this.map);
+            marker.bindPopup(popupContent);
+            
+            this.markers.push(marker);
+            group.push([v.lat, v.lng]);
+          });
+          if(group.length) {
+            this.map.fitBounds(L.latLngBounds(group), {padding:[50,50], maxZoom: 14});
+          } else if (this.allVillas.length > 0) {
+            this.map.setView([-2.5, 118], 5);
+          }
+        },
+
+        updateSEOJsonLD(){
+          try{
+            const schema = {
+              "@context":"https://schema.org", "@type":"WebSite", "name":"LUXEVILA", "url": "https://luxevila.github.io/",
+              "potentialAction": { "@type": "SearchAction", "target": `https://luxevila.github.io/?q={search_term_string}`, "query-input": "required name=search_term_string" },
+              "mainEntity": {
+                "@type":"ItemList",
+                "itemListElement": (this.allVillas||[]).map((v, idx) => ({
+                  "@type": "ListItem", "position": idx + 1,
+                  "item": {
+                    "@type": "LodgingBusiness", "name": v.name, "url": `https://luxevila.github.io/?villa=${v.id}`,
+                    "image": v.images || [],
+                    "address": { "@type": "PostalAddress", "addressLocality": v.location.split(',')[0], "addressRegion": v.location.split(',')[1] || v.location.split(',')[0] },
+                    "priceRange": this.formatCurrency(v.price_idr),
+                    "telephone": `+${this.settings.whatsappNumber}`,
+                    ...(v.rating && {"aggregateRating": { "@type": "AggregateRating", "ratingValue": v.rating, "bestRating": "5", "ratingCount": Math.floor(v.rating * 5) + 3 }})
+                  }
+                }))
+              }
+            };
+            document.getElementById('seoSchema').textContent = JSON.stringify(schema);
+          }catch(e){ console.warn('SEO schema update error', e); }
+        }
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.plugin(Alpine.collapse);
+    });
+    
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').then(registration => {
+                console.log('Service Worker registered with scope:', registration.scope);
+            }).catch(error => {
+                console.log('Service Worker registration failed:', error);
+            });
+        });
+    }
+  </script>
+</body>
+</html>

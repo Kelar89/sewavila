@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  background-color: #121212;
+}
+
+/* Prevent scroll when modal open */
+body.modal-open { overflow: hidden; }
+
+/* Improve tap targets on mobile */
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Utility: focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+
+/* Style untuk sticky bar agar konten body tidak tertutup */
+body.sticky-bar-visible { 
+  padding-bottom: 80px; /* Sesuaikan dengan tinggi sticky bar */
+}
